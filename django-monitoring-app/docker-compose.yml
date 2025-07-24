@@ -1,0 +1,30 @@
+version: '3'
+services:
+  db:
+    image: postgres:latest
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: django_monitoring  # Matches your previous setup
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # app:
+  #   image: django-monitoring-app:latest  # Your local image
+  #   restart: always
+  #   ports:
+  #     - "8000:8000"  # Exposes the app on port 8000; change if needed
+  #   depends_on:
+  #     - db  # Ensures the database starts first
+  #   environment:
+  #     - DB_HOST=db  # Database service name for internal networking
+  #     - DB_NAME=django_monitoring
+  #     - DB_USER=postgres
+  #     - DB_PASSWORD=mysecretpassword
+  #     - DB_PORT=5432
+  #     # Add any other env vars your app requires, e.g., DEBUG=true
+
+volumes:
+  pgdata:

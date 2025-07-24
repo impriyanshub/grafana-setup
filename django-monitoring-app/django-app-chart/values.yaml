@@ -1,0 +1,73 @@
+# Django Application Configuration
+django:
+  image:
+    repository: django-monitoring-app
+    tag: latest
+    pullPolicy: Never  # For local minikube development
+  
+  replicaCount: 2
+  
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8000
+  
+  env:
+    - name: DB_HOST
+      value: "{{ include \"django-app-chart.postgresql.fullname\" . }}"
+    - name: DB_NAME
+      value: "{{ .Values.postgresql.auth.database }}"
+    - name: DB_USER
+      value: "{{ .Values.postgresql.auth.username }}"
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: "{{ include \"django-app-chart.postgresql.secretName\" . }}"
+          key: password
+  
+  # Prometheus monitoring annotations
+  monitoring:
+    enabled: true
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "8000"
+      prometheus.io/path: "/metrics"
+  
+  # Health check configuration
+  healthCheck:
+    enabled: true
+    livenessProbe:
+      httpGet:
+        path: /api/health/
+        port: 8000
+      initialDelaySeconds: 30
+      periodSeconds: 30
+    readinessProbe:
+      httpGet:
+        path: /api/health/
+        port: 8000
+      initialDelaySeconds: 5
+      periodSeconds: 10
+
+# PostgreSQL Configuration (Bitnami subchart)[21][24]
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "mysecretpassword"
+    username: "postgres"
+    password: "mysecretpassword"
+    database: "django_monitoring"
+  
+  primary:
+    persistence:
+      enabled: true
+      size: 1Gi
+    
+    service:
+      ports:
+        postgresql: 5432
+
+# Global Configuration
+global:
+  nameOverride: ""
+  fullnameOverride: ""
